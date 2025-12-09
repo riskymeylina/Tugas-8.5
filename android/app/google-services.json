@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "742134991248",
+    "project_id": "kelompok-8-firebase",
+    "storage_bucket": "kelompok-8-firebase.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:742134991248:android:b93181e72a7c8274930b15",
+        "android_client_info": {
+          "package_name": "com.example.lensamart_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASBVy0dDUYKon5dNsTRpar5grCC3ZLb9A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

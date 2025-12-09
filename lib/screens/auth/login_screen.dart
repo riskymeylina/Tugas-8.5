@@ -1,4 +1,7 @@
+// lib/screens/login_screen.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -8,20 +11,16 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController();
-  final _passController = TextEditingController();
+  final emailC = TextEditingController();
+  final passC = TextEditingController();
+  bool _isLoading = false;
 
-  static const Color creamColor = Color(0xFFFDD096);
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passController.dispose();
-    super.dispose();
-  }
+  final Color creamColor = const Color(0xFFFDD096);
 
   @override
   Widget build(BuildContext context) {
+    final auth = Provider.of<AuthProvider>(context);
+
     final height = MediaQuery.of(context).size.height;
 
     return Scaffold(
@@ -31,7 +30,7 @@ class _LoginScreenState extends State<LoginScreen> {
           physics: const BouncingScrollPhysics(),
           child: Stack(
             children: [
-              // === BACKGROUND IMAGE ===
+              // Background image
               SizedBox(
                 height: height * 0.35,
                 width: double.infinity,
@@ -41,13 +40,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              // === WHITE CARD (OVERLAP LENGKUNG) ===
+              // White card
               Container(
                 margin: EdgeInsets.only(top: height * 0.3),
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+                  borderRadius:
+                      BorderRadius.vertical(top: Radius.circular(25)),
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
                 child: Column(
@@ -73,19 +73,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 28),
 
-                    // EMAIL FIELD
+                    // Email field
                     _buildLabel('Email Address', isRequired: true),
                     const SizedBox(height: 8),
-                    _buildTextField(_emailController, hint: ''),
-                    const SizedBox(height: 16),
+                    _buildTextField(emailC, hint: ''),
 
-                    // PASSWORD FIELD
+                    const SizedBox(height: 16),
+                    // Password field
                     _buildLabel('Password', isRequired: true),
                     const SizedBox(height: 8),
-                    _buildTextField(_passController, hint: '', isPassword: true),
-                    const SizedBox(height: 10),
+                    _buildTextField(passC, hint: '', isPassword: true),
 
-                    // Forgot Password
+                    const SizedBox(height: 10),
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
@@ -94,64 +93,72 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: const Text(
                           'Forgot Password?',
                           style: TextStyle(
-                            color: Colors.black,
-                            fontFamily: 'TomatoGrotesk',
-                            fontSize: 14,
-                          ),
+                              color: Colors.black, fontFamily: 'TomatoGrotesk'),
                         ),
                       ),
                     ),
                     const SizedBox(height: 20),
 
-                    // SIGN IN BUTTON
+                    // Login button
                     SizedBox(
                       width: double.infinity,
                       height: 56,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushReplacementNamed(context, '/home');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: creamColor,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        child: const Text(
-                          'Sign In',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.black,
-                            fontFamily: 'TomatoGrotesk',
-                          ),
-                        ),
-                      ),
+                      child: _isLoading
+                          ? const Center(
+                              child: CircularProgressIndicator(),
+                            )
+                          : ElevatedButton(
+                              onPressed: () async {
+                                setState(() => _isLoading = true);
+                                final result = await auth.loginUser(
+                                  email: emailC.text,
+                                  password: passC.text,
+                                );
+                                setState(() => _isLoading = false);
+
+                                if (result == "success") {
+                                  Navigator.pushReplacementNamed(
+                                      context, '/home');
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(result.toString())),
+                                  );
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: creamColor,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                              ),
+                              child: const Text(
+                                'Sign In',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.black,
+                                  fontFamily: 'TomatoGrotesk',
+                                ),
+                              ),
+                            ),
                     ),
                     const SizedBox(height: 24),
 
-                    // OR CONTINUE WITH
+                    // Or continue with
                     Row(
                       children: [
                         Expanded(child: Divider(color: Colors.grey.shade800)),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'Or Continue With',
-                            style: TextStyle(
-                              color: Colors.grey.shade800,
-                              fontSize: 14,
-                              fontFamily: 'TomatoGrotesk',
-                            ),
-                          ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('Or Continue With'),
                         ),
                         Expanded(child: Divider(color: Colors.grey.shade800)),
                       ],
                     ),
                     const SizedBox(height: 20),
 
-                    // GOOGLE & APPLE BUTTONS
+                    // Social buttons
                     Column(
                       children: [
                         _socialButton(
@@ -159,22 +166,27 @@ class _LoginScreenState extends State<LoginScreen> {
                             'assets/images/google.png',
                             height: 20,
                             width: 20,
-                            errorBuilder: (_, __, ___) =>
-                                const Icon(Icons.g_mobiledata, size: 20),
                           ),
                           text: 'Sign In With Google',
+                          onPressed: () {
+                            // TODO: implement Google login
+                          },
                         ),
                         const SizedBox(height: 12),
                         _socialButton(
                           icon: const Icon(Icons.apple,
                               color: Colors.black, size: 26),
                           text: 'Sign In With Apple',
+                          onPressed: () {
+                            // TODO: implement Apple login
+                          },
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 24),
 
-                    // CREATE ACCOUNT
+                    // Register link
                     Center(
                       child: TextButton(
                         onPressed: () =>
@@ -182,10 +194,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: RichText(
                           text: TextSpan(
                             style: const TextStyle(
-                              color: Colors.black87,
-                              fontSize: 15,
-                              fontFamily: 'TomatoGrotesk',
-                            ),
+                                color: Colors.black87, fontSize: 15),
                             children: [
                               const TextSpan(text: 'Not a member? '),
                               TextSpan(
@@ -201,8 +210,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-
-                    // JARAK BAWAH SEDIKIT (rapat ke bawah)
                     SizedBox(height: MediaQuery.of(context).padding.bottom + 4),
                   ],
                 ),
@@ -245,7 +252,8 @@ class _LoginScreenState extends State<LoginScreen> {
       style: const TextStyle(fontFamily: 'TomatoGrotesk'),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400, fontFamily: 'TomatoGrotesk'),
+        hintStyle:
+            TextStyle(color: Colors.grey.shade400, fontFamily: 'TomatoGrotesk'),
         filled: true,
         fillColor: Colors.grey.shade50,
         border: OutlineInputBorder(
@@ -258,8 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide:
-              const BorderSide(color: _LoginScreenState.creamColor, width: 1.5),
+          borderSide: BorderSide(color: creamColor, width: 1.5),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -270,31 +277,35 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget _socialButton({
     required Widget icon,
     required String text,
+    VoidCallback? onPressed,
   }) {
-    return Container(
-      width: double.infinity,
-      height: 56,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.grey.shade300),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            icon,
-            const SizedBox(width: 12),
-            Text(
-              text,
-              style: const TextStyle(
-                fontFamily: 'TomatoGrotesk',
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
+    return InkWell(
+      onTap: onPressed,
+      child: Container(
+        width: double.infinity,
+        height: 56,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              icon,
+              const SizedBox(width: 12),
+              Text(
+                text,
+                style: const TextStyle(
+                  fontFamily: 'TomatoGrotesk',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+// lib/models/category_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/keranjang_provider.dart';
@@ -138,7 +139,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         ),
       ),
 
-      // ✅ Gunakan CustomBottomNav
+      // Gunakan CustomBottomNav
       bottomNavigationBar: CustomBottomNav(
         currentIndex: _selectedIndex,
         onTap: (index) {

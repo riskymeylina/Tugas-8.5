@@ -1,5 +1,7 @@
 // lib/screens/home/home_page.dart
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/auth_provider.dart';
 
 // Widgets untuk halaman Home
 import 'widgets/custom_search_bar.dart';
@@ -12,7 +14,6 @@ import 'widgets/filter_content.dart';
 // Komponen global
 import '../../widgets/custom/app_drawer.dart';
 import '../../widgets/custom/custom_bottom_nav.dart';
-import '../../screens/notifications/notifications_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({Key? key}) : super(key: key);
@@ -28,14 +29,29 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final userName = authProvider.userData?['name'] ?? 'User'; // Ambil nama user login
+
     return Scaffold(
       appBar: _buildAppBar(),
-      drawer: const AppDrawer(), // const OK karena widgetnya Stateless
+      drawer: const AppDrawer(),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CustomSearchBar(onFilterPressed: _showFilter), // FIXED
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+              child: Text(
+                'Halo, $userName', // Tampilkan nama user
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            CustomSearchBar(onFilterPressed: _showFilter),
             const BannerSection(),
             const SizedBox(height: 24),
             const SectionTitle("Let's Get Started!"),
@@ -43,7 +59,10 @@ class _HomePageState extends State<HomePage> {
             CategoryChips(
               categories: categories,
               selected: _selectedCategory,
-              onSelected: (cat) => setState(() => _selectedCategory = cat),
+              onSelected: (cat) {
+                setState(() => _selectedCategory = cat);
+                Navigator.pushNamed(context, '/category', arguments: {'category': cat});
+              },
             ),
             const SizedBox(height: 20),
             const ProductGrid(),
@@ -53,9 +72,7 @@ class _HomePageState extends State<HomePage> {
       ),
       bottomNavigationBar: CustomBottomNav(
         currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() => _selectedIndex = index);
-        },
+        onTap: (index) => setState(() => _selectedIndex = index),
       ),
     );
   }
@@ -100,9 +117,7 @@ class _HomePageState extends State<HomePage> {
       actions: [
         IconButton(
           icon: const Icon(Icons.notifications_outlined, color: Colors.black),
-          onPressed: () {
-            Navigator.pushNamed(context, '/notifications');
-          },
+          onPressed: () => Navigator.pushNamed(context, '/notifications'),
         ),
       ],
     );
